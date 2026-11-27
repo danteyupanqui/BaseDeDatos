@@ -99,16 +99,47 @@ FROM film
 WHERE film_id IN(SELECT * FROM im_peliculas_children);
 
 -- Consulta 10. Películas de la categoría "Children" — Paso 3.
-
+SELECT film_id,title FROM film f JOIN film_category fc USING(film_id)
+WHERE f.film_id = (SELECT category_id FROM category c WHERE name LIKE 'Children');
 
 -- Consulta 11. Películas de la categoría "Children" — segunda versión con WITH — Paso 3.
+WITH im_peliculas_children AS
+(SELECT film_id FROM film_category fc JOIN category c USING(category_id)
+WHERE fc.category_id = (SELECT category_id FROM category WHERE name LIKE 'Children'))
+SELECT film_id,title 
+FROM film
+WHERE film_id IN(SELECT * FROM im_peliculas_children);
 
+
+-- lOS PASOS SON MANERAS DE REALIZAR LA CONSULTA 8
 
 -- Consulta 12. Clientes con al menos un alquiler.
+	-- SELECT customer_id, COUNT(rental_id) FROM customer JOIN rental USING(customer_id)
+	-- GROUP BY customer_id
+SELECT * FROM customer WHERE customer_Id NOT IN(SELECT DISTINCT customer_id FROM rental);
 
+SELECT customer.*, COUNT(rental_id) FROM customer LEFT JOIN rental USING (rental_id)
+WHERE rental_id IS NULL
+GROUP BY customer_id;
 
 -- Consulta 13. Clientes con al menos un alquiler — segunda versión con WITH.
+-- no aporta mucho
 
+-- Consulta bonus: saca el listado de nombre de actores
+-- que haya particidipado en peliculas que duran más de 150 minutos.
+
+WITH peliculas_de_mas_de_150 AS (SELECT * from film WHERE length> 150)
+SELECT DISTINCT actor.*
+FROM peliculas_de_mas_de_150 JOIN film_actor USING(film_id)
+	JOIN actor USING(actor_id);
+    
+    WITH peliculas_de_mas_de_150 AS (SELECT * from film WHERE length> 150)
+SELECT DISTINCT actor.*
+FROM film_actor JOIN actor USING(actor_id)
+WHERE film_id IN (SELECT * FROM peliculas_de_mas_de_150);
+
+ WITH peliculas_de_mas_de_150 AS (SELECT * from film WHERE length > 150)   
+	(SELECT DISTINCT actor_id FROM film_actor JOIN film USING(film_id) WHERE length > 150);
 
 -- Consulta 14. Películas sin alquileres con NOT EXISTS.
 
