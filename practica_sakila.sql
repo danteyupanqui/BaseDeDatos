@@ -27,11 +27,11 @@ FROM customer LEFT JOIN payment
 GROUP BY customer.customer_id, customer.first_name, customer.last_name
 ORDER BY num_pagos DESC, customer.customer_id ASC;
 -- Consulta 25:
-SELECT film.film_id, film.title, film.rating,film.length, COUNT(rental.rental_id) AS num_alquileres
+SELECT film.film_id, film.title, film.rating,count(inventory.inventory_id),COUNT(distinct inventory.inventory_id), COUNT(distinct rental.rental_id) AS num_alquileres
 FROM film LEFT JOIN inventory
 ON film.film_id = inventory.film_id AND inventory.store_id = 1
 LEFT JOIN rental
-ON inventory.inventory_id = rental.inventory_id AND YEAR(rental.rental_date) = 2005 AND MONTH(rental.rental_date) = 5
+ON inventory.inventory_id = rental.inventory_id AND YEAR(rental.rental_date) = 2005 AND MONTH(rental.rental_date) = 05
 WHERE film.rating = 'PG-13' AND film.length >= 90
 GROUP BY film.film_id, film.title, film.rating, film.length
 HAVING COUNT(rental.rental_id) < 5
