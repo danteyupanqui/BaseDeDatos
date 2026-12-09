@@ -63,6 +63,64 @@ FROM num_alquileres_por_clientes
 GROUP BY num_alquileres
 ORDER BY num_alquileres ASC;
 
+-- 4)
+/* SELECT store_id, SUM(amount) AS tota_pagado_clientes, COUNT(DISTINCT inventory_id) AS num_copias
+FROM inventory JOIN store USING(store_id) 
+LEFT JOIN customer USING(store_id)
+JOIN payment USING(customer_id)
+GROUP BY store_id, amount
+ORDER BY store_id;
+ ERROR A LA HORA DE DECLARAR ALIAS
+*/
+with pagos as(SELECT c.store_id, SUM(amount) AS total_pagado_clientes
+FROM customer c JOIN payment p USING(customer_id)
+GROUP BY store_id
+ORDER BY store_id),
+copias AS (SELECT store_id, COUNT(DISTINCT inventory_id) AS num_copias
+FROM inventory
+GROUP BY store_id)
+SELECT *
+FROM pagos JOIN copias USING(store_id);
+
+-- 5)
+WITH duracion_superior AS (select film_id,title, length AS duracion
+FROM film
+WHERE length > (SELECT avg(length) from film)
+order by length DESC, film_id ASC)
+SELECT *
+FROM duracion_superior;
+
+-- 6)
+SELECT customer_id, first_name,last_name,SUM(amount) AS total_pagado
+FROM customer JOIN payment USING(customer_id)
+GROUP BY customer_id
+having SUM(amount) > (SELECT SUM(amount) from payment) / (SELECT COUNT(customer_id) FROM customer)
+ORDER BY total_pagado DESC, customer_id ASC;
+
+-- 7)
+WITH coste_medio AS (SELECT film_id, title,rating, replacement_cost
+FROM film
+WHERE replacement_cost > (SELECT AVG(replacement_cost) FROM film)
+GROUP by film_id
+ORDER BY rating, replacement_cost DESC, film_id)
+SELECT *
+FROM coste_medio;
+-- mi intento...
+
+-- el del profe:
+WITH media_por_rating AS (select RATING, avg(replacement_cost) AS media_subq
+	From FILM
+	group by rating)
+SELECT film_id, title, rating, replacement_cost,media_por_rating.media_subq
+FROM film JOIN media_por_rating USING(rating)
+WHERE replacement_cost > media_por_rating.media_subq
+ORDER BY rating, replacement_cost DESC, film_id;
+
+-- 8)
+with total_importe AS(
+
+
+
 /* BLOQUE 2
 Consulta 1
 Obtén los actores que hayan participado en al menos una película alquilada 30 veces o
